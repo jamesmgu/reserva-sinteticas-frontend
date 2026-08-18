@@ -1,0 +1,58 @@
+<div class="registro-container">
+  <mat-card class="registro-card">
+    <mat-card-header>
+      <mat-card-title>Crea tu cuenta</mat-card-title>
+      <mat-card-subtitle>Únete para reservar canchas</mat-card-subtitle>
+    </mat-card-header>
+
+    <form [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+      <mat-card-content class="form-content">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre">
+          <mat-error *ngIf="registroForm.get('nombre')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput formControlName="apellidos">
+          <mat-error *ngIf="registroForm.get('apellidos')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" type="email">
+          <mat-error *ngIf="registroForm.get('email')?.hasError('required')">Requerido</mat-error>
+          <mat-error *ngIf="registroForm.get('email')?.hasError('email')">Correo inválido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput formControlName="password" type="password">
+          <mat-error *ngIf="registroForm.get('password')?.hasError('required')">Requerida</mat-error>
+          <mat-error *ngIf="registroForm.get('password')?.hasError('minlength')">Mínimo 6 caracteres</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono (Móvil)</mat-label>
+          <input matInput formControlName="telefono" type="tel" placeholder="Ej: 3001234567">
+          <mat-error *ngIf="registroForm.get('telefono')?.hasError('required')">Requerido</mat-error>
+          <mat-error *ngIf="registroForm.get('telefono')?.hasError('pattern')">Debe tener 10 dígitos</mat-error>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="aceptaTratamientoDatos" color="primary" class="terminos-checkbox">
+          Acepto los términos y condiciones de uso
+        </mat-checkbox>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end" class="actions-row">
+        <a mat-button routerLink="/login">Ya tengo cuenta</a>
+        <button mat-raised-button color="primary" type="submit" [disabled]="registroForm.invalid">
+          Registrarme
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

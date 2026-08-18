@@ -1,0 +1,39 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Bienvenido</mat-card-title>
+      <mat-card-subtitle>Ingresa tus credenciales</mat-card-subtitle>
+    </mat-card-header>
+
+    <!-- Conectamos el HTML con nuestro loginForm de TypeScript -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <mat-card-content class="form-content">
+
+        <!-- Campo Correo -->
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" type="email" placeholder="ejemplo@correo.com">
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">El correo es obligatorio</mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Formato de correo inválido</mat-error>
+        </mat-form-field>
+
+        <!-- Campo Contraseña -->
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput formControlName="password" type="password">
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">La contraseña es obligatoria</mat-error>
+        </mat-form-field>
+
+      </mat-card-content>
+
+      <!-- Modificamos esta sección -->
+      <mat-card-actions align="end" class="actions-row">
+        <a mat-button routerLink="/registro">¿No tienes cuenta? Regístrate</a>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="loginForm.invalid">
+          Iniciar Sesión
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

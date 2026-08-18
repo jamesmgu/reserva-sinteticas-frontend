@@ -1,0 +1,32 @@
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh; /* Ocupa todo el alto de la ventana */
+  background-color: #f5f5f5; /* Un fondo gris muy sutil */
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 450px; /* En PC no será más ancha que esto */
+}
+
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* Espacio uniforme entre los campos */
+  margin-top: 20px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 16px 16px;
+  box-sizing: border-box;
+}

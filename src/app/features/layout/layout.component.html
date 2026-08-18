@@ -1,0 +1,67 @@
+<mat-sidenav-container class="sidenav-container">
+
+  <!-- Menú Lateral -->
+  <mat-sidenav #sidenav mode="side" opened class="sidenav">
+    <div class="sidenav-header">
+      <h2>ReservasApp</h2>
+    </div>
+
+    <mat-nav-list>
+      <!-- Opciones para TODOS -->
+      <a mat-list-item>
+        <mat-icon matListItemIcon>sports_soccer</mat-icon>
+        <div matListItemTitle>Catálogo de Canchas</div>
+      </a>
+
+      <!-- Opciones EXCLUSIVAS para el CLIENTE -->
+      <a mat-list-item *ngIf="userRole === 'CLIENTE'">
+        <mat-icon matListItemIcon>calendar_month</mat-icon>
+        <div matListItemTitle>Mis Reservas</div>
+      </a>
+
+      <!-- Opciones EXCLUSIVAS para ADMIN_CANCHA -->
+      <a mat-list-item *ngIf="userRole === 'ADMIN_CANCHA'">
+        <mat-icon matListItemIcon>edit_calendar</mat-icon>
+        <div matListItemTitle>Gestionar Reservas</div>
+      </a>
+
+      <!-- Opciones EXCLUSIVAS para SUPERADMIN -->
+      <a mat-list-item *ngIf="userRole === 'SUPERADMIN'" routerLink="/dashboard/gestion-admins">
+        <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
+        <div matListItemTitle>Gestión de Admins</div>
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <!-- Área Principal -->
+  <mat-sidenav-content>
+
+    <!-- Barra Superior -->
+    <mat-toolbar color="primary">
+      <button mat-icon-button (click)="sidenav.toggle()">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span>Panel de Administración</span>
+
+      <!-- Empuja los siguientes elementos a la derecha -->
+      <span class="spacer"></span>
+
+      <!-- NUEVO: Información del Usuario Logueado -->
+      <div class="user-info">
+        <span class="user-email">{{ userEmail }}</span>
+        <span class="user-role">{{ userRole }}</span>
+      </div>
+
+      <!-- Botón de Salir -->
+      <button mat-icon-button (click)="logout()" title="Cerrar Sesión">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <!-- Aquí se inyectan las pantallas hijas -->
+    <div class="content-padding">
+      <router-outlet></router-outlet>
+    </div>
+
+  </mat-sidenav-content>
+</mat-sidenav-container>

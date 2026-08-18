@@ -1,0 +1,58 @@
+<div class="admin-container">
+  <mat-card class="admin-card">
+    <mat-card-header>
+      <mat-card-title>Crear Administrador de Cancha</mat-card-title>
+      <mat-card-subtitle>Registro interno exclusivo para Superadmin</mat-card-subtitle>
+    </mat-card-header>
+
+    <form [formGroup]="adminForm" (ngSubmit)="onSubmit()">
+      <mat-card-content class="form-content">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre">
+          <mat-error *ngIf="adminForm.get('nombre')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput formControlName="apellidos">
+          <mat-error *ngIf="adminForm.get('apellidos')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput formControlName="email" type="email">
+          <mat-error *ngIf="adminForm.get('email')?.hasError('required')">Requerido</mat-error>
+          <mat-error *ngIf="adminForm.get('email')?.hasError('email')">Correo inválido</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña temporal</mat-label>
+          <input matInput formControlName="password" type="password">
+          <mat-error *ngIf="adminForm.get('password')?.hasError('required')">Requerida</mat-error>
+          <mat-error *ngIf="adminForm.get('password')?.hasError('minlength')">Mínimo 6 caracteres</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono (Móvil)</mat-label>
+          <input matInput formControlName="telefono" type="tel" placeholder="Ej: 3001234567">
+          <mat-error *ngIf="adminForm.get('telefono')?.hasError('required')">Requerido</mat-error>
+          <mat-error *ngIf="adminForm.get('telefono')?.hasError('pattern')">Debe tener 10 dígitos</mat-error>
+        </mat-form-field>
+
+        <!-- Se muestra para claridad del proceso interno -->
+        <mat-checkbox formControlName="aceptaTratamientoDatos" color="primary" class="terminos-checkbox">
+          Acepta tratamiento de datos (Alta interna)
+        </mat-checkbox>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" type="submit" [disabled]="adminForm.invalid">
+          Crear Administrador
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

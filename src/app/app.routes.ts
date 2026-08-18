@@ -1,3 +1,24 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './features/auth/login/login.component';
+import { LayoutComponent } from './features/layout/layout.component';
+import { authGuard } from './core/guards/auth.guard';
+import {RegistroComponent} from "./features/auth/registro/registro.component";
+import {GestionAdminsComponent} from "./features/admin/gestion-admins/gestion-admins.component";
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
+  { path: 'registro', component: RegistroComponent },
+
+  // Rutas protegidas (El Layout y sus hijos)
+  {
+    path: 'dashboard',
+    component: LayoutComponent,
+    canActivate: [authGuard], // ¡Protegido!
+    children: [
+      // Aquí adentro pondremos { path: 'canchas', component: CanchasComponent } en el siguiente paso
+      { path: 'gestion-admins', component: GestionAdminsComponent }
+    ]
+  },
+
+  { path: '', redirectTo: '/login', pathMatch: 'full' }
+];
