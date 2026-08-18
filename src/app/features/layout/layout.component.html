@@ -25,6 +25,11 @@
         <div matListItemTitle>Gestionar Reservas</div>
       </a>
 
+      <a mat-list-item *ngIf="userRole === 'SUPERADMIN' || userRole === 'ADMIN_CANCHA'" routerLink="/dashboard/gestion-complejos">
+        <mat-icon matListItemIcon>domain</mat-icon>
+        <div matListItemTitle>Mis Complejos</div>
+      </a>
+
       <!-- Opciones EXCLUSIVAS para SUPERADMIN -->
       <a mat-list-item *ngIf="userRole === 'SUPERADMIN'" routerLink="/dashboard/gestion-admins">
         <mat-icon matListItemIcon>admin_panel_settings</mat-icon>

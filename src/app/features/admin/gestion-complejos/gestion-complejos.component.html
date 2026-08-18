@@ -1,0 +1,121 @@
+<div class="complejos-container">
+
+  <!-- Sección de Creación -->
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>Registrar Complejo Deportivo</mat-card-title>
+      <mat-card-subtitle>Añade una nueva sede o sucursal</mat-card-subtitle>
+    </mat-card-header>
+
+    <form [formGroup]="complejoForm" (ngSubmit)="onSubmit()">
+      <mat-card-content class="form-content">
+
+        <!-- Dropdown de Ciudad -->
+        <mat-form-field appearance="outline">
+          <mat-label>Ciudad</mat-label>
+          <mat-select formControlName="ciudadId">
+            <mat-option *ngFor="let ciudad of ciudades" [value]="ciudad.id">
+              {{ ciudad.nombre }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="complejoForm.get('ciudadId')?.hasError('required')">La ciudad es obligatoria</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre del Complejo</mat-label>
+          <input matInput formControlName="nombre" placeholder="Ej: Canchas Sintéticas Popayán">
+          <mat-error *ngIf="complejoForm.get('nombre')?.hasError('required')">El nombre es obligatorio</mat-error>
+        </mat-form-field>
+
+        <!-- Agrupamos Dirección y Teléfono en una fila (opcional por CSS, aquí apilado) -->
+        <mat-form-field appearance="outline">
+          <mat-label>Dirección (Opcional)</mat-label>
+          <input matInput formControlName="direccion">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono de contacto (Opcional)</mat-label>
+          <input matInput formControlName="telefono" type="tel">
+        </mat-form-field>
+
+        <!-- Horarios -->
+        <div class="time-row">
+          <mat-form-field appearance="outline" class="time-field">
+            <mat-label>Hora de Apertura</mat-label>
+            <input matInput formControlName="horaApertura" type="time">
+            <mat-error *ngIf="complejoForm.get('horaApertura')?.hasError('required')">Requerida</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="time-field">
+            <mat-label>Hora de Cierre</mat-label>
+            <input matInput formControlName="horaCierre" type="time">
+            <mat-error *ngIf="complejoForm.get('horaCierre')?.hasError('required')">Requerida</mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Extras -->
+        <mat-form-field appearance="outline">
+          <mat-label>URL del Logo (Opcional)</mat-label>
+          <input matInput formControlName="logoUrl" placeholder="https://firebasestorage.googleapis.com/.../logo.jpg">
+        </mat-form-field>
+
+        <!-- Nueva Sección de Metadatos UI -->
+        <div class="servicios-section" formGroupName="servicios">
+          <h4 class="servicios-title">Servicios Adicionales de la Sede</h4>
+
+          <div class="toggles-grid">
+            <mat-slide-toggle formControlName="parqueadero" color="primary">
+              Parqueadero
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="duchas" color="primary">
+              Zonas Húmedas / Duchas
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="tienda" color="primary">
+              Tienda / Cafetería
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="alquilerGuayos" color="primary">
+              Alquiler de Guayos / Pantalonetas
+            </mat-slide-toggle>
+
+            <mat-slide-toggle formControlName="salaTV" color="primary">
+              Televisión
+            </mat-slide-toggle>
+          </div>
+        </div>
+
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-raised-button color="primary" type="submit" [disabled]="complejoForm.invalid">
+          Guardar Complejo
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+
+  <!-- Sección de Listado -->
+  <mat-card class="list-card">
+    <mat-card-header>
+      <mat-card-title>Mis Complejos</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-list>
+        <div *ngIf="complejos.length === 0" class="empty-state">
+          No hay complejos registrados aún.
+        </div>
+
+        <mat-list-item *ngFor="let complejo of complejos">
+          <mat-icon matListItemIcon>stadium</mat-icon>
+          <div matListItemTitle>{{ complejo.nombre }}</div>
+          <div matListItemLine>
+            Horario: {{ complejo.horaApertura }} - {{ complejo.horaCierre }}
+          </div>
+        </mat-list-item>
+      </mat-list>
+    </mat-card-content>
+  </mat-card>
+
+</div>

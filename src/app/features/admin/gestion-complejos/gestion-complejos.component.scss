@@ -1,0 +1,57 @@
+.complejos-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  max-width: 800px;
+}
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
+.empty-state {
+  padding: 20px;
+  text-align: center;
+  color: #666;
+  font-style: italic;
+}
+mat-form-field { width: 100%; }
+
+.time-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.time-field {
+  flex: 1; /* Hace que ambos campos de hora ocupen el 50% del ancho */
+}
+
+.servicios-section {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.servicios-title {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: #555;
+  font-weight: 500;
+}
+
+.toggles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* Dos columnas en PC */
+  gap: 16px;
+}
+
+/* En celulares, pasa a 1 sola columna */
+@media (max-width: 600px) {
+  .toggles-grid {
+    grid-template-columns: 1fr;
+  }
+}
