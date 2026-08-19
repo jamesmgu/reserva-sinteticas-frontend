@@ -25,4 +25,8 @@ export class ComplejoService {
   obtenerCiudades(): Observable<any> {
     return this.http.get(`${this.apiUrl}/ciudades`);
   }
+
+  obtenerComplejoPorId(id: number | string): Observable<any> {
+    return this.http.get(`${this.apiUrl}/complejos/${id}`);
+  }
 }

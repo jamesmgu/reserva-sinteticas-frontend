@@ -1,0 +1,157 @@
+<div class="detalle-container" *ngIf="!cargando && complejo">
+
+  <div class="header-actions">
+    <button mat-icon-button routerLink="/dashboard/gestion-complejos">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h2>Detalle del Complejo</h2>
+  </div>
+
+  <mat-card class="perfil-card">
+    <!-- IMAGEN: Aquí consumimos la URL de Cloudinary -->
+    <img
+      mat-card-image
+      *ngIf="complejo.logoUrl"
+      [src]="complejo.logoUrl"
+      alt="Logo de {{ complejo.nombre }}"
+      class="logo-imagen">
+
+    <!-- Si no hay imagen, mostramos un bloque de color -->
+    <div *ngIf="!complejo.logoUrl" class="no-logo">
+      <mat-icon>stadium</mat-icon>
+    </div>
+
+    <mat-card-header>
+      <mat-card-title>{{ complejo.nombre }}</mat-card-title>
+      <mat-card-subtitle>
+        <mat-icon inline>location_on</mat-icon> {{ complejo.direccion || 'Sin dirección registrada' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="info-content">
+      <div class="info-row">
+        <mat-icon color="primary">schedule</mat-icon>
+        <span><strong>Horario:</strong> {{ complejo.horaApertura }} - {{ complejo.horaCierre }}</span>
+      </div>
+      <div class="info-row" *ngIf="complejo.telefono">
+        <mat-icon color="primary">phone</mat-icon>
+        <span><strong>Teléfono:</strong> {{ complejo.telefono }}</span>
+      </div>
+
+      <mat-divider class="divider"></mat-divider>
+
+      <h3>Servicios Disponibles</h3>
+      <mat-chip-set>
+        <mat-chip *ngIf="servicios?.parqueadero" color="primary">
+          <mat-icon matChipAvatar>local_parking</mat-icon> Parqueadero
+        </mat-chip>
+        <mat-chip *ngIf="servicios?.duchas" color="primary">
+          <mat-icon matChipAvatar>shower</mat-icon> Duchas
+        </mat-chip>
+        <mat-chip *ngIf="servicios?.tienda" color="primary">
+          <mat-icon matChipAvatar>storefront</mat-icon> Tienda
+        </mat-chip>
+        <mat-chip *ngIf="servicios?.alquilerGuayos" color="primary">
+          <mat-icon matChipAvatar>sports_soccer</mat-icon> Alquiler Guayos
+        </mat-chip>
+      </mat-chip-set>
+
+    </mat-card-content>
+  </mat-card>
+  <!-- ====== SECCIÓN DE CANCHAS ====== -->
+  <div class="canchas-section" *ngIf="!cargando && complejo">
+    <mat-divider class="divider-main"></mat-divider>
+
+    <div class="canchas-header">
+      <h3>Canchas Disponibles</h3>
+    </div>
+
+    <!-- Lista de Canchas -->
+    <mat-card class="list-card mb-20">
+      <mat-card-content>
+        <mat-list>
+          <div *ngIf="canchas.length === 0" class="empty-state">
+            <mat-icon class="empty-icon">sports_soccer</mat-icon>
+            <p>Este complejo aún no tiene canchas registradas.</p>
+          </div>
+
+          <mat-list-item *ngFor="let cancha of canchas">
+            <img *ngIf="cancha.fotoUrl" matListItemAvatar [src]="cancha.fotoUrl" alt="foto cancha">
+            <mat-icon *ngIf="!cancha.fotoUrl" matListItemIcon>sports_soccer</mat-icon>
+
+            <div matListItemTitle>{{ cancha.nombre }} ({{ cancha.tipoCancha }})</div>
+            <div matListItemLine>Precio: ${{ cancha.precioBaseHora | number }} / hora</div>
+          </mat-list-item>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Acordeón para Agregar Cancha -->
+    <mat-accordion>
+      <mat-expansion-panel #panelCancha>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <mat-icon style="margin-right: 8px;">add_circle_outline</mat-icon>
+            Añadir Nueva Cancha
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <form [formGroup]="canchaForm" (ngSubmit)="onSubmitCancha()">
+          <div class="form-content">
+
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre o Número</mat-label>
+              <input matInput formControlName="nombre" placeholder="Ej: Cancha 1">
+              <mat-error *ngIf="canchaForm.get('nombre')?.hasError('required')">Requerido</mat-error>
+            </mat-form-field>
+
+            <div class="two-columns">
+              <mat-form-field appearance="outline">
+                <mat-label>Tipo de Cancha</mat-label>
+                <mat-select formControlName="tipoCancha">
+                  <mat-option *ngFor="let tipo of tiposCancha" [value]="tipo.value">
+                    {{ tipo.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Precio Base / Hora</mat-label>
+                <input matInput formControlName="precioBaseHora" type="number" min="0">
+                <mat-icon matPrefix>attach_money</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <div class="file-upload-container">
+              <input type="file" #fileInputCancha hidden accept="image/*" (change)="onFileSelected($event)">
+              <button type="button" mat-stroked-button color="primary" class="upload-button" (click)="fileInputCancha.click()">
+                <mat-icon>add_a_photo</mat-icon>
+                {{ selectedFileCancha ? selectedFileCancha.name : 'Subir Foto de la Cancha (Opcional)' }}
+              </button>
+            </div>
+
+            <!-- Metadatos de la cancha -->
+            <div class="servicios-section" formGroupName="metadatosCancha">
+              <h4 class="servicios-title">Características de la Cancha</h4>
+              <div class="toggles-grid">
+                <mat-slide-toggle formControlName="techada" color="primary">Techada (Cubierta)</mat-slide-toggle>
+                <mat-slide-toggle formControlName="iluminacionLed" color="primary">Iluminación LED</mat-slide-toggle>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="action-buttons">
+            <button mat-raised-button color="primary" type="submit" [disabled]="canchaForm.invalid">
+              Guardar Cancha
+            </button>
+          </div>
+        </form>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</div>
+
+<div class="loading-state" *ngIf="cargando">
+  <mat-spinner diameter="50"></mat-spinner>
+</div>
