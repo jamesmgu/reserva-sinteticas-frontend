@@ -1,11 +1,31 @@
 .detalle-container { padding: 20px; max-width: 800px; margin: 0 auto; }
-.header-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-.header-actions h2 { margin: 0; }
+.header-actions { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; h2 { margin: 0; } }
 .perfil-card { overflow: hidden; }
 .logo-imagen { height: 300px; object-fit: cover; width: 100%; }
-.no-logo { height: 200px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; }
-.no-logo mat-icon { font-size: 80px; height: 80px; width: 80px; color: #ccc; }
+.no-logo { height: 200px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center; mat-icon { font-size: 80px; height: 80px; width: 80px; color: #ccc; } }
 .info-content { margin-top: 20px; }
 .info-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .divider { margin: 20px 0; }
 .loading-state { display: flex; justify-content: center; padding: 50px; }
+
+.canchas-section { margin-top: 32px; }
+.divider-main { margin-bottom: 20px; border-top-width: 2px; }
+.canchas-header h3 { font-size: 20px; color: #333; margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.item-actions { display: inline-flex; align-items: center; gap: 2px; }
+
+.form-content { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+mat-form-field { width: 100%; }
+.two-columns { display: flex; gap: 16px; width: 100%; mat-form-field { flex: 1; } }
+
+.file-upload-container { margin-bottom: 20px; width: 100%; }
+.upload-button { width: 100%; padding: 8px 0; border-style: dashed; border-width: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.current-image-hint { display: block; margin-top: 6px; color: #6b7280; }
+
+.servicios-section { border: 1px solid #e0e0e0; border-radius: 4px; padding: 16px; }
+.servicios-title { margin-top: 0; margin-bottom: 16px; color: #555; font-weight: 500; }
+.toggles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.action-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 30px; color: #757575; }
+.empty-icon { font-size: 40px; height: 40px; width: 40px; opacity: 0.5; margin-bottom: 10px; }

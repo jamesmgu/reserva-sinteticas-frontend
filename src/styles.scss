@@ -3,3 +3,44 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.public-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 8px;
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+}
+
+.chip-confirmada {
+  --mdc-chip-elevated-container-color: #e8f5e9;
+  --mdc-chip-label-text-color: #1b5e20;
+}
+
+.chip-completada {
+  --mdc-chip-elevated-container-color: #e3f2fd;
+  --mdc-chip-label-text-color: #1565c0;
+}
+
+.chip-pendiente {
+  --mdc-chip-elevated-container-color: #fff8e1;
+  --mdc-chip-label-text-color: #e65100;
+}
+
+.chip-cancelada {
+  --mdc-chip-elevated-container-color: #ffebee;
+  --mdc-chip-label-text-color: #b71c1c;
+}

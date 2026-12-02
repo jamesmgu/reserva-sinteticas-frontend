@@ -1,0 +1,144 @@
+<mat-toolbar color="primary" class="public-toolbar" *ngIf="!esVistaDashboard">
+  <a class="brand-link" routerLink="/catalogo">
+    <mat-icon>sports_soccer</mat-icon>
+    <span>ReservasApp</span>
+  </a>
+  <span class="spacer"></span>
+  <ng-container *ngIf="estaAutenticado; else guestActions">
+    <a mat-button routerLink="/dashboard/catalogo">
+      <mat-icon>dashboard</mat-icon>
+      Ir al Panel
+    </a>
+  </ng-container>
+  <ng-template #guestActions>
+    <a mat-button routerLink="/login">Iniciar Sesión</a>
+    <a mat-raised-button color="accent" routerLink="/registro">Registrarse</a>
+  </ng-template>
+</mat-toolbar>
+
+<div class="catalogo-container" [class.public-padding]="!esVistaDashboard">
+  <div class="catalogo-header">
+    <div>
+      <h1>Catálogo de Complejos Deportivos</h1>
+      <p class="subtitle">Explora sedes disponibles, consulta sus canchas y reserva en línea</p>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Ciudad</mat-label>
+          <mat-select [(ngModel)]="ciudadSeleccionada">
+            <mat-option [value]="null">Todas las ciudades</mat-option>
+            <mat-option *ngFor="let ciudad of ciudades" [value]="ciudad.id">
+              {{ ciudad.nombre }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>location_city</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field search-field">
+          <mat-label>Buscar complejo</mat-label>
+          <input matInput [(ngModel)]="textoBusqueda" placeholder="Nombre o dirección...">
+          <mat-icon matPrefix>search</mat-icon>
+          <button
+            *ngIf="textoBusqueda"
+            matSuffix
+            mat-icon-button
+            aria-label="Limpiar búsqueda"
+            (click)="textoBusqueda = ''">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <button
+          *ngIf="tieneFiltrosActivos"
+          mat-stroked-button
+          color="primary"
+          class="clear-btn"
+          (click)="limpiarFiltros()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Limpiar filtros
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Cargando -->
+  <div class="loading-state" *ngIf="cargando">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Cargando complejos deportivos...</p>
+  </div>
+
+  <!-- Estado vacío -->
+  <mat-card class="empty-card" *ngIf="!cargando && complejosFiltrados.length === 0">
+    <mat-card-content class="empty-state">
+      <mat-icon class="empty-icon">stadium</mat-icon>
+      <h3 *ngIf="!tieneFiltrosActivos">Aún no hay complejos disponibles</h3>
+      <h3 *ngIf="tieneFiltrosActivos">No se encontraron complejos con esos filtros</h3>
+      <p *ngIf="tieneFiltrosActivos">Intenta cambiar la ciudad o el texto de búsqueda.</p>
+      <button *ngIf="tieneFiltrosActivos" mat-raised-button color="primary" (click)="limpiarFiltros()">
+        Ver todos los complejos
+      </button>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Grilla de Complejos -->
+  <div class="complejos-grid" *ngIf="!cargando && complejosFiltrados.length > 0">
+    <mat-card class="complejo-card" *ngFor="let complejo of complejosFiltrados">
+      <img
+        *ngIf="complejo.logoUrl"
+        mat-card-image
+        [src]="complejo.logoUrl"
+        [alt]="complejo.nombre"
+        class="complejo-img">
+
+      <div *ngIf="!complejo.logoUrl" class="complejo-placeholder">
+        <mat-icon>stadium</mat-icon>
+      </div>
+
+      <mat-card-header>
+        <mat-card-title>{{ complejo.nombre }}</mat-card-title>
+        <mat-card-subtitle *ngIf="obtenerNombreCiudad(complejo)">
+          <mat-icon inline>location_city</mat-icon> {{ obtenerNombreCiudad(complejo) }}
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content class="card-body">
+        <div class="info-line" *ngIf="complejo.direccion">
+          <mat-icon color="primary">location_on</mat-icon>
+          <span>{{ complejo.direccion }}</span>
+        </div>
+
+        <div class="info-line" *ngIf="complejo.horaApertura || complejo.horaCierre">
+          <mat-icon color="primary">schedule</mat-icon>
+          <span>{{ formatearHora(complejo.horaApertura) }} - {{ formatearHora(complejo.horaCierre) }}</span>
+        </div>
+
+        <div class="info-line" *ngIf="complejo.telefono">
+          <mat-icon color="primary">phone</mat-icon>
+          <span>{{ complejo.telefono }}</span>
+        </div>
+
+        <div class="chips-wrapper" *ngIf="complejo.serviciosChips?.length > 0">
+          <mat-divider class="chips-divider"></mat-divider>
+          <mat-chip-set aria-label="Servicios del complejo">
+            <mat-chip *ngFor="let servicio of complejo.serviciosChips">
+              <mat-icon matChipAvatar>{{ servicio.icon }}</mat-icon>
+              {{ servicio.label }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <a mat-raised-button color="primary" [routerLink]="[baseCatalogoRoute, 'complejo', complejo.id]">
+          <mat-icon>sports_soccer</mat-icon>
+          Ver Canchas
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

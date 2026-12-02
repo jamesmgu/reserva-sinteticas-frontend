@@ -1,0 +1,80 @@
+<div class="reservas-container">
+  <div class="page-header">
+    <div>
+      <h1>Mis Reservas</h1>
+      <p class="subtitle">Consulta el historial de tus partidos agendados y gestiona cancelaciones</p>
+    </div>
+    <a mat-raised-button color="primary" routerLink="/dashboard/catalogo">
+      <mat-icon>add_circle</mat-icon>
+      Nueva Reserva
+    </a>
+  </div>
+
+  <!-- Cargando -->
+  <div class="loading-state" *ngIf="cargando">
+    <mat-spinner diameter="44"></mat-spinner>
+    <p>Cargando tus reservas...</p>
+  </div>
+
+  <!-- Estado vacío -->
+  <mat-card class="empty-card" *ngIf="!cargando && reservas.length === 0">
+    <mat-card-content class="empty-state">
+      <mat-icon class="empty-icon">event_available</mat-icon>
+      <h3>Aún no tienes reservas registradas</h3>
+      <p>Explora el catálogo de complejos y agenda tu próxima cancha en minutos.</p>
+      <a mat-raised-button color="primary" routerLink="/dashboard/catalogo">
+        <mat-icon>sports_soccer</mat-icon>
+        Explorar Catálogo
+      </a>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Listado principal de reservas -->
+  <div class="reservas-list" *ngIf="!cargando && reservas.length > 0">
+    <mat-card class="reserva-card" *ngFor="let reserva of reservas">
+      <mat-card-content class="reserva-content">
+        <div class="reserva-main">
+          <div class="reserva-title-row">
+            <h3>{{ obtenerNombreCancha(reserva) }}</h3>
+            <mat-chip-set aria-label="Estado de la reserva">
+              <mat-chip [ngClass]="obtenerClaseEstado(reserva.estado)">
+                {{ reserva.estado }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <p class="complejo-name" *ngIf="obtenerNombreComplejo(reserva)">
+            <mat-icon inline>stadium</mat-icon> {{ obtenerNombreComplejo(reserva) }}
+          </p>
+
+          <div class="reserva-meta">
+            <span class="meta-item">
+              <mat-icon color="primary">calendar_today</mat-icon>
+              {{ reserva.fechaReserva }}
+            </span>
+            <span class="meta-item">
+              <mat-icon color="primary">schedule</mat-icon>
+              {{ formatearHora(reserva.horaInicio) }} - {{ formatearHora(reserva.horaFin) }}
+            </span>
+            <span class="meta-item precio">
+              <mat-icon color="primary">payments</mat-icon>
+              ${{ reserva.precioFinal | number:'1.0-0' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="reserva-actions">
+          <button
+            *ngIf="puedeCancelar(reserva.estado)"
+            mat-stroked-button
+            color="warn"
+            [disabled]="cancelandoId === reserva.id"
+            (click)="cancelarReserva(reserva)">
+            <mat-icon>cancel</mat-icon>
+            {{ cancelandoId === reserva.id ? 'Cancelando...' : 'Cancelar Reserva' }}
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

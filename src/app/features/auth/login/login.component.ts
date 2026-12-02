@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import {Router, RouterModule} from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 // Importaciones de Angular Material
@@ -34,6 +34,7 @@ export class LoginComponent {
     private fb: FormBuilder,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private snackBar: MatSnackBar // Para mostrar notificaciones flotantes
   ) {
     // Definimos las reglas del formulario
@@ -50,7 +51,16 @@ export class LoginComponent {
           // Si todo va bien, guardamos el token
           this.authService.saveToken(response.data.token);
           this.snackBar.open(response.message, 'Cerrar', { duration: 3000 });
-          this.router.navigate(['/dashboard']);
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          if (returnUrl) {
+            const targetUrl =
+              returnUrl.startsWith('/reservar/') || returnUrl.startsWith('/catalogo')
+                ? `/dashboard${returnUrl}`
+                : returnUrl;
+            this.router.navigateByUrl(targetUrl);
+          } else {
+            this.router.navigate(['/dashboard']);
+          }
         },
         error: (err) => {
           // Extraemos el error de nuestro BodyResponseConfig del backend

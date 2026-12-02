@@ -1,0 +1,133 @@
+<mat-toolbar color="primary" class="public-toolbar" *ngIf="!esVistaDashboard">
+  <a class="brand-link" routerLink="/catalogo">
+    <mat-icon>sports_soccer</mat-icon>
+    <span>ReservasApp</span>
+  </a>
+  <span class="spacer"></span>
+  <ng-container *ngIf="estaAutenticado; else guestActions">
+    <a mat-button routerLink="/dashboard/catalogo">
+      <mat-icon>dashboard</mat-icon>
+      Ir al Panel
+    </a>
+  </ng-container>
+  <ng-template #guestActions>
+    <a mat-button routerLink="/login">Iniciar Sesión</a>
+    <a mat-raised-button color="accent" routerLink="/registro">Registrarse</a>
+  </ng-template>
+</mat-toolbar>
+
+<div class="complejo-detalle-container" [class.public-padding]="!esVistaDashboard">
+  <div class="header-actions">
+    <a mat-icon-button [routerLink]="[baseCatalogoRoute]" aria-label="Volver al catálogo">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div>
+      <h1>{{ complejo?.nombre || 'Canchas del Complejo' }}</h1>
+      <p class="subtitle">Selecciona una cancha para consultar disponibilidad y reservar</p>
+    </div>
+  </div>
+
+  <!-- Cargando -->
+  <div class="loading-state" *ngIf="cargandoComplejo">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <!-- Info del complejo -->
+  <mat-card class="complejo-banner" *ngIf="!cargandoComplejo && complejo">
+    <div class="banner-grid">
+      <img
+        *ngIf="complejo.logoUrl"
+        [src]="complejo.logoUrl"
+        [alt]="complejo.nombre"
+        class="banner-img">
+      <div *ngIf="!complejo.logoUrl" class="banner-placeholder">
+        <mat-icon>stadium</mat-icon>
+      </div>
+
+      <div class="banner-info">
+        <h2>{{ complejo.nombre }}</h2>
+        <div class="info-row" *ngIf="complejo.direccion">
+          <mat-icon color="primary">location_on</mat-icon>
+          <span>{{ complejo.direccion }}</span>
+        </div>
+        <div class="info-row" *ngIf="complejo.horaApertura || complejo.horaCierre">
+          <mat-icon color="primary">schedule</mat-icon>
+          <span><strong>Horario:</strong> {{ formatearHora(complejo.horaApertura) }} - {{ formatearHora(complejo.horaCierre) }}</span>
+        </div>
+        <div class="info-row" *ngIf="complejo.telefono">
+          <mat-icon color="primary">phone</mat-icon>
+          <span>{{ complejo.telefono }}</span>
+        </div>
+
+        <div class="servicios-wrapper" *ngIf="serviciosComplejo.length > 0">
+          <mat-divider class="divider"></mat-divider>
+          <mat-chip-set aria-label="Servicios disponibles">
+            <mat-chip *ngFor="let servicio of serviciosComplejo">
+              <mat-icon matChipAvatar>{{ servicio.icon }}</mat-icon>
+              {{ servicio.label }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Sección de Canchas -->
+  <div class="section-header">
+    <h2>Canchas Disponibles</h2>
+  </div>
+
+  <div class="loading-state" *ngIf="cargandoCanchas">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <mat-card class="empty-card" *ngIf="!cargandoCanchas && canchas.length === 0">
+    <mat-card-content class="empty-state">
+      <mat-icon class="empty-icon">sports_soccer</mat-icon>
+      <h3>Este complejo aún no tiene canchas publicadas</h3>
+      <p>Vuelve al catálogo para explorar otras sedes disponibles.</p>
+      <a mat-raised-button color="primary" [routerLink]="[baseCatalogoRoute]">Volver al Catálogo</a>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="canchas-grid" *ngIf="!cargandoCanchas && canchas.length > 0">
+    <mat-card class="cancha-card" *ngFor="let cancha of canchas">
+      <img
+        *ngIf="cancha.fotoUrl"
+        mat-card-image
+        [src]="cancha.fotoUrl"
+        [alt]="cancha.nombre"
+        class="cancha-img">
+
+      <div *ngIf="!cancha.fotoUrl" class="cancha-placeholder">
+        <mat-icon>sports_soccer</mat-icon>
+      </div>
+
+      <mat-card-header>
+        <mat-card-title>{{ cancha.nombre }}</mat-card-title>
+        <mat-card-subtitle>{{ formatearTipoCancha(cancha.tipoCancha) }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content class="cancha-body">
+        <div class="precio-row">
+          <span class="precio">${{ cancha.precioBaseHora | number:'1.0-0' }}</span>
+          <span class="unidad">/ hora</span>
+        </div>
+
+        <mat-chip-set class="chips-cancha" *ngIf="cancha.metadatosChips?.length > 0">
+          <mat-chip *ngFor="let chip of cancha.metadatosChips">
+            <mat-icon matChipAvatar>{{ chip.icon }}</mat-icon>
+            {{ chip.label }}
+          </mat-chip>
+        </mat-chip-set>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <a mat-raised-button color="primary" [routerLink]="[baseReservaRoute, cancha.id]">
+          <mat-icon>calendar_month</mat-icon>
+          Ver Disponibilidad y Reservar
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

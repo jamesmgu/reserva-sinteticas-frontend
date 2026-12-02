@@ -1,0 +1,228 @@
+<mat-toolbar color="primary" class="public-toolbar" *ngIf="!esVistaDashboard">
+  <a class="brand-link" routerLink="/catalogo">
+    <mat-icon>sports_soccer</mat-icon>
+    <span>ReservasApp</span>
+  </a>
+  <span class="spacer"></span>
+  <ng-container *ngIf="estaAutenticado; else guestActions">
+    <a mat-button routerLink="/dashboard/catalogo">
+      <mat-icon>dashboard</mat-icon>
+      Ir al Panel
+    </a>
+  </ng-container>
+  <ng-template #guestActions>
+    <a mat-button routerLink="/login">Iniciar Sesión</a>
+    <a mat-raised-button color="accent" routerLink="/registro">Registrarse</a>
+  </ng-template>
+</mat-toolbar>
+
+<div class="reserva-container" [class.public-padding]="!esVistaDashboard">
+  <div class="header-actions">
+    <a mat-icon-button [routerLink]="backRoute" aria-label="Volver">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div>
+      <h1>{{ disponibilidad?.nombreCancha || cancha?.nombre || 'Reservar Cancha' }}</h1>
+      <p class="subtitle">
+        <span *ngIf="disponibilidad?.nombreComplejo">{{ disponibilidad?.nombreComplejo }}</span>
+        <span *ngIf="disponibilidad?.nombreComplejo && cancha?.tipoCancha"> · </span>
+        <span *ngIf="cancha?.tipoCancha">{{ formatearTipoCancha(cancha.tipoCancha) }}</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Info de la Cancha -->
+  <mat-card class="cancha-info-card" *ngIf="!cargandoCancha && (cancha || disponibilidad)">
+    <div class="cancha-header-grid">
+      <img
+        *ngIf="cancha?.fotoUrl"
+        [src]="cancha.fotoUrl"
+        [alt]="cancha.nombre"
+        class="cancha-photo">
+      <div *ngIf="!cancha?.fotoUrl" class="cancha-photo-placeholder">
+        <mat-icon>sports_soccer</mat-icon>
+      </div>
+
+      <div class="cancha-meta">
+        <div class="meta-line" *ngIf="disponibilidad?.horaApertura && disponibilidad?.horaCierre">
+          <mat-icon color="primary">schedule</mat-icon>
+          <span>
+            <strong>Horario de atención:</strong>
+            {{ formatearHoraCorta(disponibilidad?.horaApertura) }} - {{ formatearHoraCorta(disponibilidad?.horaCierre) }}
+          </span>
+        </div>
+        <div class="meta-line" *ngIf="disponibilidad?.precioBaseHora || cancha?.precioBaseHora">
+          <mat-icon color="primary">payments</mat-icon>
+          <span>
+            <strong>Tarifa base:</strong>
+            ${{ (disponibilidad?.precioBaseHora || cancha?.precioBaseHora) | number:'1.0-0' }} / hora
+          </span>
+        </div>
+
+        <mat-chip-set *ngIf="canchaChips.length > 0" class="cancha-chips">
+          <mat-chip *ngFor="let chip of canchaChips">
+            <mat-icon matChipAvatar>{{ chip.icon }}</mat-icon>
+            {{ chip.label }}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Contenido principal: Calendario + Franjas + Resumen -->
+  <div class="booking-layout">
+    <!-- Columna Izquierda: Fecha y Grilla de Horarios -->
+    <mat-card class="slots-card">
+      <mat-card-header>
+        <mat-card-title>Selecciona fecha y horario</mat-card-title>
+        <mat-card-subtitle>Puedes elegir 1 o varias horas consecutivas disponibles</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="date-picker-row">
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Fecha de reserva</mat-label>
+            <input
+              matInput
+              [matDatepicker]="picker"
+              [min]="minDate"
+              [ngModel]="fechaSeleccionada"
+              (dateChange)="onFechaChange($event.value)"
+              readonly>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <div class="legend">
+            <span class="legend-item">
+              <span class="dot disponible"></span> Disponible
+            </span>
+            <span class="legend-item">
+              <span class="dot seleccionada"></span> Seleccionada
+            </span>
+            <span class="legend-item">
+              <span class="dot ocupada"></span> Ocupada
+            </span>
+          </div>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <!-- Cargando disponibilidad -->
+        <div class="loading-state" *ngIf="cargandoDisponibilidad">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Consultando horarios disponibles...</p>
+        </div>
+
+        <!-- Error disponibilidad -->
+        <div class="empty-slots" *ngIf="!cargandoDisponibilidad && errorDisponibilidad">
+          <mat-icon>event_busy</mat-icon>
+          <p>{{ errorDisponibilidad }}</p>
+          <button mat-stroked-button color="primary" (click)="cargarDisponibilidad()">Reintentar</button>
+        </div>
+
+        <!-- Sin franjas -->
+        <div class="empty-slots" *ngIf="!cargandoDisponibilidad && !errorDisponibilidad && (!disponibilidad?.franjas || disponibilidad?.franjas?.length === 0)">
+          <mat-icon>schedule</mat-icon>
+          <p>No hay franjas horarias configuradas para esta fecha.</p>
+        </div>
+
+        <!-- Grilla de franjas -->
+        <div class="franjas-grid" *ngIf="!cargandoDisponibilidad && !errorDisponibilidad && disponibilidad?.franjas?.length">
+          <button
+            type="button"
+            class="franja-btn"
+            *ngFor="let franja of disponibilidad?.franjas; let i = index"
+            [disabled]="!franja.disponible"
+            [class.disponible]="franja.disponible && !estaSeleccionada(i)"
+            [class.seleccionada]="estaSeleccionada(i)"
+            [class.ocupada]="!franja.disponible"
+            (click)="toggleFranja(i)">
+            <span class="franja-hora">
+              {{ formatearHoraCorta(franja.horaInicio) }} - {{ formatearHoraCorta(franja.horaFin) }}
+            </span>
+            <span class="franja-precio" *ngIf="franja.disponible">
+              ${{ franja.precioHora | number:'1.0-0' }}
+            </span>
+            <span class="franja-estado" *ngIf="!franja.disponible">
+              Ocupada
+            </span>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Columna Derecha: Resumen y Confirmación -->
+    <mat-card class="summary-card">
+      <mat-card-header>
+        <mat-card-title>Resumen de Reserva</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="summary-empty" *ngIf="selectedIndices.length === 0">
+          <mat-icon>touch_app</mat-icon>
+          <p>Selecciona al menos una franja disponible en el calendario para calcular el total y confirmar.</p>
+        </div>
+
+        <div class="summary-details" *ngIf="selectedIndices.length > 0">
+          <div class="summary-row">
+            <span class="label">Cancha</span>
+            <span class="value">{{ disponibilidad?.nombreCancha || cancha?.nombre }}</span>
+          </div>
+          <div class="summary-row" *ngIf="disponibilidad?.nombreComplejo">
+            <span class="label">Complejo</span>
+            <span class="value">{{ disponibilidad?.nombreComplejo }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Fecha</span>
+            <span class="value">{{ formatearFechaISO(fechaSeleccionada) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Horario</span>
+            <span class="value">
+              {{ formatearHoraCorta(horaInicioSeleccionada) }} - {{ formatearHoraCorta(horaFinSeleccionada) }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Duración</span>
+            <span class="value">
+              {{ selectedIndices.length }} {{ selectedIndices.length === 1 ? 'hora' : 'horas' }}
+            </span>
+          </div>
+
+          <mat-divider class="summary-divider"></mat-divider>
+
+          <div class="summary-total">
+            <span>Total estimado</span>
+            <span class="total-amount">${{ totalCalculado | number:'1.0-0' }}</span>
+          </div>
+
+          <div class="auth-notice" *ngIf="!estaAutenticado">
+            <mat-icon>info</mat-icon>
+            <span>Deberás iniciar sesión para completar la reserva.</span>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="summary-actions" *ngIf="selectedIndices.length > 0">
+        <button
+          mat-raised-button
+          color="primary"
+          class="full-width"
+          [disabled]="enviandoReserva"
+          (click)="confirmarReserva()">
+          <mat-icon>{{ estaAutenticado ? 'check_circle' : 'login' }}</mat-icon>
+          {{ enviandoReserva ? 'Confirmando...' : (estaAutenticado ? 'Confirmar Reserva' : 'Iniciar Sesión para Reservar') }}
+        </button>
+
+        <button
+          mat-stroked-button
+          class="full-width"
+          [disabled]="enviandoReserva"
+          (click)="limpiarSeleccion()">
+          Limpiar selección
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>

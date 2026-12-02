@@ -8,7 +8,6 @@
   </div>
 
   <mat-card class="perfil-card">
-    <!-- IMAGEN: Aquí consumimos la URL de Cloudinary -->
     <img
       mat-card-image
       *ngIf="complejo.logoUrl"
@@ -16,7 +15,6 @@
       alt="Logo de {{ complejo.nombre }}"
       class="logo-imagen">
 
-    <!-- Si no hay imagen, mostramos un bloque de color -->
     <div *ngIf="!complejo.logoUrl" class="no-logo">
       <mat-icon>stadium</mat-icon>
     </div>
@@ -54,10 +52,14 @@
         <mat-chip *ngIf="servicios?.alquilerGuayos" color="primary">
           <mat-icon matChipAvatar>sports_soccer</mat-icon> Alquiler Guayos
         </mat-chip>
+        <mat-chip *ngIf="servicios?.salaTV" color="primary">
+          <mat-icon matChipAvatar>tv</mat-icon> Sala TV
+        </mat-chip>
       </mat-chip-set>
 
     </mat-card-content>
   </mat-card>
+
   <!-- ====== SECCIÓN DE CANCHAS ====== -->
   <div class="canchas-section" *ngIf="!cargando && complejo">
     <mat-divider class="divider-main"></mat-divider>
@@ -81,18 +83,38 @@
 
             <div matListItemTitle>{{ cancha.nombre }} ({{ cancha.tipoCancha }})</div>
             <div matListItemLine>Precio: ${{ cancha.precioBaseHora | number }} / hora</div>
+
+            <div matListItemMeta class="item-actions">
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                title="Editar cancha"
+                (click)="iniciarEdicionCancha(cancha)">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                title="Eliminar cancha"
+                (click)="confirmarEliminacionCancha(cancha)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
           </mat-list-item>
         </mat-list>
       </mat-card-content>
     </mat-card>
 
-    <!-- Acordeón para Agregar Cancha -->
+    <!-- Acordeón para Agregar / Editar Cancha -->
     <mat-accordion>
       <mat-expansion-panel #panelCancha>
         <mat-expansion-panel-header>
           <mat-panel-title>
-            <mat-icon style="margin-right: 8px;">add_circle_outline</mat-icon>
-            Añadir Nueva Cancha
+            <mat-icon style="margin-right: 8px;">{{ editandoCanchaId !== null ? 'edit' : 'add_circle_outline' }}</mat-icon>
+            {{ editandoCanchaId !== null ? 'Editar Cancha' : 'Añadir Nueva Cancha' }}
           </mat-panel-title>
         </mat-expansion-panel-header>
 
@@ -126,8 +148,11 @@
               <input type="file" #fileInputCancha hidden accept="image/*" (change)="onFileSelected($event)">
               <button type="button" mat-stroked-button color="primary" class="upload-button" (click)="fileInputCancha.click()">
                 <mat-icon>add_a_photo</mat-icon>
-                {{ selectedFileCancha ? selectedFileCancha.name : 'Subir Foto de la Cancha (Opcional)' }}
+                {{ selectedFileCancha ? selectedFileCancha.name : (editandoCanchaId !== null ? 'Cambiar Foto de la Cancha (Opcional)' : 'Subir Foto de la Cancha (Opcional)') }}
               </button>
+              <small class="current-image-hint" *ngIf="editandoCanchaId !== null && fotoActualCanchaUrl && !selectedFileCancha">
+                Foto actual conservada si no seleccionas un nuevo archivo.
+              </small>
             </div>
 
             <!-- Metadatos de la cancha -->
@@ -142,8 +167,16 @@
           </div>
 
           <div class="action-buttons">
+            <button
+              *ngIf="editandoCanchaId !== null"
+              mat-stroked-button
+              type="button"
+              (click)="cancelarEdicionCancha()">
+              Cancelar
+            </button>
+
             <button mat-raised-button color="primary" type="submit" [disabled]="canchaForm.invalid">
-              Guardar Cancha
+              {{ editandoCanchaId !== null ? 'Actualizar Cancha' : 'Guardar Cancha' }}
             </button>
           </div>
         </form>

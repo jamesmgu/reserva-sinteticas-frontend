@@ -5,18 +5,20 @@
   padding: 20px;
   max-width: 800px;
 }
+
+.item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .form-content {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 15px;
 }
-.empty-state {
-  padding: 20px;
-  text-align: center;
-  color: #666;
-  font-style: italic;
-}
+
 mat-form-field { width: 100%; }
 
 .time-row {
@@ -25,9 +27,7 @@ mat-form-field { width: 100%; }
   width: 100%;
 }
 
-.time-field {
-  flex: 1; /* Hace que ambos campos de hora ocupen el 50% del ancho */
-}
+.time-field { flex: 1; }
 
 .servicios-section {
   border: 1px solid #e0e0e0;
@@ -45,53 +45,45 @@ mat-form-field { width: 100%; }
 
 .toggles-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* Dos columnas en PC */
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
-}
 
-/* En celulares, pasa a 1 sola columna */
-@media (max-width: 600px) {
-  .toggles-grid {
+  @media (max-width: 600px) {
     grid-template-columns: 1fr;
   }
 }
 
-/* ... estilos anteriores ... */
-
 .file-upload-container {
-  margin-top: 8px;
-  margin-bottom: 20px;
+  margin: 8px 0 20px;
   width: 100%;
 }
 
 .upload-button {
   width: 100%;
   padding: 8px 0;
-  border-style: dashed; /* Le da un aspecto de "zona de subida" */
+  border-style: dashed;
   border-width: 2px;
-}
-
-/* Si seleccionó un archivo, el texto puede ser largo, esto evita que se desborde */
-.upload-button {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
 }
 
-/* Separación entre la tarjeta de la lista y el panel de creación */
-mat-accordion {
-  margin-top: 10px;
+.current-image-hint {
+  display: block;
+  margin-top: 6px;
+  color: #6b7280;
 }
 
-/* Alineación del botón de guardar dentro del panel */
+mat-accordion { margin-top: 10px; }
+
 .action-buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 12px;
   margin-top: 16px;
 }
 
-/* Estilos mejorados para cuando no hay complejos */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -109,23 +101,3 @@ mat-accordion {
   margin-bottom: 16px;
   opacity: 0.5;
 }
-
-.canchas-section { margin-top: 40px; }
-.divider-main { margin-bottom: 20px; border-top-width: 2px; }
-.canchas-header h3 { font-size: 20px; color: #333; margin-bottom: 16px; }
-.mb-20 { margin-bottom: 20px; }
-
-/* Reutilizamos clases del formulario anterior */
-.form-content { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
-.two-columns { display: flex; gap: 16px; width: 100%; }
-.two-columns mat-form-field { flex: 1; }
-
-.file-upload-container { margin-bottom: 20px; width: 100%; }
-.upload-button { width: 100%; padding: 8px 0; border-style: dashed; border-width: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-.servicios-section { border: 1px solid #e0e0e0; border-radius: 4px; padding: 16px; }
-.servicios-title { margin-top: 0; margin-bottom: 16px; color: #555; font-weight: 500; }
-.toggles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.action-buttons { display: flex; justify-content: flex-end; margin-top: 16px; }
-
-.empty-state { display: flex; flex-direction: column; align-items: center; padding: 30px; color: #757575; }
-.empty-icon { font-size: 40px; height: 40px; width: 40px; opacity: 0.5; margin-bottom: 10px; }

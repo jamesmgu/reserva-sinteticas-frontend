@@ -1,6 +1,6 @@
 <div class="complejos-container">
 
-  <!-- 1. Sección de Listado (AHORA ES LO PRINCIPAL) -->
+  <!-- 1. Sección de Listado (Principal) -->
   <mat-card class="list-card">
     <mat-card-header>
       <mat-card-title>Mis Complejos</mat-card-title>
@@ -9,7 +9,6 @@
 
     <mat-card-content>
       <mat-list>
-        <!-- Mensaje mejorado cuando está vacío -->
         <div *ngIf="complejos.length === 0" class="empty-state">
           <mat-icon class="empty-icon">domain_disabled</mat-icon>
           <p>Aún no tienes complejos deportivos registrados.</p>
@@ -22,26 +21,49 @@
           <div matListItemTitle>{{ complejo.nombre }}</div>
           <div matListItemLine>Horario: {{ complejo.horaApertura }} - {{ complejo.horaCierre }}</div>
 
-          <button mat-icon-button matListItemMeta [routerLink]="['/dashboard/gestion-complejos', complejo.id]">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
+          <div matListItemMeta class="item-actions">
+            <button
+              mat-icon-button
+              color="primary"
+              type="button"
+              title="Editar complejo"
+              (click)="iniciarEdicion(complejo)">
+              <mat-icon>edit</mat-icon>
+            </button>
+
+            <button
+              mat-icon-button
+              color="warn"
+              type="button"
+              title="Eliminar complejo"
+              (click)="confirmarEliminacion(complejo)">
+              <mat-icon>delete</mat-icon>
+            </button>
+
+            <button
+              mat-icon-button
+              type="button"
+              title="Ver detalle y canchas"
+              [routerLink]="['/dashboard/gestion-complejos', complejo.id]">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
         </mat-list-item>
       </mat-list>
     </mat-card-content>
   </mat-card>
 
-  <!-- 2. Formulario Desplegable (ACORDEÓN) -->
+  <!-- 2. Formulario Desplegable (Creación / Edición) -->
   <mat-accordion>
     <mat-expansion-panel #panelRegistro>
 
       <mat-expansion-panel-header>
         <mat-panel-title>
-          <mat-icon style="margin-right: 8px;">add_circle_outline</mat-icon>
-          Registrar Nuevo Complejo
+          <mat-icon style="margin-right: 8px;">{{ editandoComplejoId !== null ? 'edit' : 'add_circle_outline' }}</mat-icon>
+          {{ editandoComplejoId !== null ? 'Editar Complejo' : 'Registrar Nuevo Complejo' }}
         </mat-panel-title>
       </mat-expansion-panel-header>
 
-      <!-- El formulario va dentro del panel -->
       <form [formGroup]="complejoForm" (ngSubmit)="onSubmit()">
         <div class="form-content">
 
@@ -87,8 +109,11 @@
             <input type="file" #fileInput hidden accept="image/*" (change)="onFileSelected($event)">
             <button type="button" mat-stroked-button color="primary" class="upload-button" (click)="fileInput.click()">
               <mat-icon>upload_file</mat-icon>
-              {{ selectedFile ? selectedFile.name : 'Subir Logo del Complejo (Opcional)' }}
+              {{ selectedFile ? selectedFile.name : (editandoComplejoId !== null ? 'Cambiar Logo del Complejo (Opcional)' : 'Subir Logo del Complejo (Opcional)') }}
             </button>
+            <small class="current-image-hint" *ngIf="editandoComplejoId !== null && logoActualUrl && !selectedFile">
+              Logo actual conservado si no seleccionas un nuevo archivo.
+            </small>
           </div>
 
           <div class="servicios-section" formGroupName="servicios">
@@ -105,8 +130,16 @@
         </div>
 
         <div class="action-buttons">
+          <button
+            *ngIf="editandoComplejoId !== null"
+            mat-stroked-button
+            type="button"
+            (click)="cancelarEdicion()">
+            Cancelar
+          </button>
+
           <button mat-raised-button color="primary" type="submit" [disabled]="complejoForm.invalid">
-            Guardar Complejo
+            {{ editandoComplejoId !== null ? 'Actualizar Complejo' : 'Guardar Complejo' }}
           </button>
         </div>
       </form>

@@ -1,0 +1,178 @@
+<div class="gestion-reservas-container">
+  <div class="page-header">
+    <div>
+      <h1>Gestión de Reservas</h1>
+      <p class="subtitle">Filtra por complejo, cancha y fecha para supervisar y administrar las reservas</p>
+    </div>
+  </div>
+
+  <!-- Cargando complejos -->
+  <div class="loading-state" *ngIf="cargandoComplejos">
+    <mat-spinner diameter="44"></mat-spinner>
+    <p>Cargando tus complejos...</p>
+  </div>
+
+  <!-- Sin complejos -->
+  <mat-card class="empty-card" *ngIf="!cargandoComplejos && complejos.length === 0">
+    <mat-card-content class="empty-state">
+      <mat-icon class="empty-icon">domain_disabled</mat-icon>
+      <h3>No tienes complejos registrados</h3>
+      <p>Crea un complejo y sus canchas para comenzar a recibir y gestionar reservas.</p>
+      <a mat-raised-button color="primary" routerLink="/dashboard/gestion-complejos">
+        Ir a Mis Complejos
+      </a>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Filtros y Listado -->
+  <ng-container *ngIf="!cargandoComplejos && complejos.length > 0">
+    <mat-card class="filters-card">
+      <mat-card-content>
+        <div class="filters-row">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Complejo</mat-label>
+            <mat-select [(ngModel)]="complejoSeleccionadoId" (selectionChange)="onComplejoChange()">
+              <mat-option *ngFor="let complejo of complejos" [value]="complejo.id">
+                {{ complejo.nombre }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>stadium</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Cancha</mat-label>
+            <mat-select [(ngModel)]="canchaSeleccionadaId" (selectionChange)="onCanchaChange()">
+              <mat-option [value]="null">Todas las canchas</mat-option>
+              <mat-option *ngFor="let cancha of canchas" [value]="cancha.id">
+                {{ cancha.nombre }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>sports_soccer</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Fecha (opcional)</mat-label>
+            <input
+              matInput
+              [matDatepicker]="picker"
+              [ngModel]="fechaSeleccionada"
+              (dateChange)="onFechaChange($event.value)"
+              placeholder="Todas las fechas"
+              readonly>
+            <button
+              *ngIf="fechaSeleccionada"
+              matIconSuffix
+              mat-icon-button
+              aria-label="Limpiar fecha"
+              (click)="limpiarFecha()">
+              <mat-icon>close</mat-icon>
+            </button>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <button mat-stroked-button color="primary" class="refresh-btn" (click)="cargarReservas()">
+            <mat-icon>refresh</mat-icon>
+            Actualizar
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Cargando reservas -->
+    <div class="loading-state" *ngIf="cargandoReservas">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Consultando reservas...</p>
+    </div>
+
+    <!-- Estado vacío de reservas -->
+    <mat-card class="empty-card" *ngIf="!cargandoReservas && reservas.length === 0">
+      <mat-card-content class="empty-state">
+        <mat-icon class="empty-icon">event_note</mat-icon>
+        <h3>No hay reservas para los filtros seleccionados</h3>
+        <p *ngIf="fechaSeleccionada">Prueba seleccionando otra fecha o limpia el filtro de fecha para ver todo el historial.</p>
+        <p *ngIf="!fechaSeleccionada">Cuando los clientes agenden turnos en este complejo aparecerán aquí.</p>
+        <button *ngIf="fechaSeleccionada" mat-stroked-button color="primary" (click)="limpiarFecha()">
+          Ver todas las fechas
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Listado de reservas -->
+    <div class="reservas-list" *ngIf="!cargandoReservas && reservas.length > 0">
+      <mat-card class="reserva-card" *ngFor="let reserva of reservas">
+        <mat-card-content class="reserva-content">
+          <div class="reserva-main">
+            <div class="reserva-title-row">
+              <h3>{{ obtenerNombreCancha(reserva) }}</h3>
+              <span class="reserva-id">Reserva #{{ reserva.id }}</span>
+              <mat-chip-set aria-label="Estado de la reserva">
+                <mat-chip [ngClass]="obtenerClaseEstado(reserva.estado)">
+                  {{ reserva.estado }}
+                </mat-chip>
+              </mat-chip-set>
+            </div>
+
+            <div class="reserva-meta">
+              <span class="meta-item">
+                <mat-icon color="primary">calendar_today</mat-icon>
+                {{ reserva.fechaReserva }}
+              </span>
+              <span class="meta-item">
+                <mat-icon color="primary">schedule</mat-icon>
+                {{ formatearHora(reserva.horaInicio) }} - {{ formatearHora(reserva.horaFin) }}
+              </span>
+              <span class="meta-item">
+                <mat-icon color="primary">person</mat-icon>
+                Usuario #{{ reserva.usuarioId }}
+              </span>
+              <span class="meta-item precio">
+                <mat-icon color="primary">payments</mat-icon>
+                ${{ reserva.precioFinal | number:'1.0-0' }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="reserva-actions"
+            *ngIf="esEstado(reserva, 'PENDIENTE') || esEstado(reserva, 'CONFIRMADA')">
+
+            <!-- Si está PENDIENTE: Confirmar y Cancelar -->
+            <button
+              *ngIf="esEstado(reserva, 'PENDIENTE')"
+              mat-raised-button
+              color="primary"
+              type="button"
+              [disabled]="procesandoId === reserva.id"
+              (click)="solicitarCambioEstado(reserva, 'CONFIRMADA')">
+              <mat-icon>check_circle</mat-icon>
+              Confirmar
+            </button>
+
+            <!-- Si está CONFIRMADA: Completar y Cancelar -->
+            <button
+              *ngIf="esEstado(reserva, 'CONFIRMADA')"
+              mat-raised-button
+              color="primary"
+              type="button"
+              [disabled]="procesandoId === reserva.id"
+              (click)="solicitarCambioEstado(reserva, 'COMPLETADA')">
+              <mat-icon>task_alt</mat-icon>
+              Completar
+            </button>
+
+            <button
+              mat-stroked-button
+              color="warn"
+              type="button"
+              [disabled]="procesandoId === reserva.id"
+              (click)="solicitarCambioEstado(reserva, 'CANCELADA')">
+              <mat-icon>cancel</mat-icon>
+              Cancelar
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

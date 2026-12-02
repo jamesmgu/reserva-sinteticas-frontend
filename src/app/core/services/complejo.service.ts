@@ -11,9 +11,14 @@ export class ComplejoService {
 
   constructor(private http: HttpClient) { }
 
-  // Obtener complejos
+  // Obtener complejos (público)
   obtenerComplejos(): Observable<any> {
     return this.http.get(`${this.apiUrl}/complejos`);
+  }
+
+  // Obtener complejos del administrador autenticado (ADMIN_CANCHA ve sus sedes, SUPERADMIN ve todas)
+  obtenerMisComplejos(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/complejos/mis-complejos`);
   }
 
   // Crear complejo
@@ -21,7 +26,17 @@ export class ComplejoService {
     return this.http.post(`${this.apiUrl}/complejos`, complejoData);
   }
 
-  // NUEVO: Obtener el catálogo de ciudades para el menú desplegable
+  // Actualizar complejo (multipart/form-data con 'complejo' y 'file' opcional)
+  actualizarComplejo(id: number | string, complejoData: FormData): Observable<any> {
+    return this.http.put(`${this.apiUrl}/complejos/${id}`, complejoData);
+  }
+
+  // Eliminar complejo
+  eliminarComplejo(id: number | string): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/complejos/${id}`);
+  }
+
+  // Obtener el catálogo de ciudades para el menú desplegable
   obtenerCiudades(): Observable<any> {
     return this.http.get(`${this.apiUrl}/ciudades`);
   }

@@ -1,0 +1,21 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon [color]="data.colorConfirmar || 'warn'">warning_amber</mat-icon>
+  <span>{{ data.titulo }}</span>
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p>{{ data.mensaje }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="onCancelar()">
+    {{ data.textoCancelar || 'Cancelar' }}
+  </button>
+  <button
+    mat-raised-button
+    type="button"
+    [color]="data.colorConfirmar || 'warn'"
+    (click)="onConfirmar()">
+    {{ data.textoConfirmar || 'Eliminar' }}
+  </button>
+</mat-dialog-actions>

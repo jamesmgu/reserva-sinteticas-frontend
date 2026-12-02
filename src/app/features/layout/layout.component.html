@@ -8,30 +8,30 @@
 
     <mat-nav-list>
       <!-- Opciones para TODOS -->
-      <a mat-list-item>
+      <a mat-list-item routerLink="/dashboard/catalogo" routerLinkActive="active-link">
         <mat-icon matListItemIcon>sports_soccer</mat-icon>
         <div matListItemTitle>Catálogo de Canchas</div>
       </a>
 
       <!-- Opciones EXCLUSIVAS para el CLIENTE -->
-      <a mat-list-item *ngIf="userRole === 'CLIENTE'">
+      <a mat-list-item *ngIf="userRole === 'CLIENTE'" routerLink="/dashboard/mis-reservas" routerLinkActive="active-link">
         <mat-icon matListItemIcon>calendar_month</mat-icon>
         <div matListItemTitle>Mis Reservas</div>
       </a>
 
-      <!-- Opciones EXCLUSIVAS para ADMIN_CANCHA -->
-      <a mat-list-item *ngIf="userRole === 'ADMIN_CANCHA'">
+      <!-- Opciones para ADMIN_CANCHA y SUPERADMIN -->
+      <a mat-list-item *ngIf="userRole === 'ADMIN_CANCHA' || userRole === 'SUPERADMIN'" routerLink="/dashboard/gestion-reservas" routerLinkActive="active-link">
         <mat-icon matListItemIcon>edit_calendar</mat-icon>
         <div matListItemTitle>Gestionar Reservas</div>
       </a>
 
-      <a mat-list-item *ngIf="userRole === 'SUPERADMIN' || userRole === 'ADMIN_CANCHA'" routerLink="/dashboard/gestion-complejos">
+      <a mat-list-item *ngIf="userRole === 'SUPERADMIN' || userRole === 'ADMIN_CANCHA'" routerLink="/dashboard/gestion-complejos" routerLinkActive="active-link">
         <mat-icon matListItemIcon>domain</mat-icon>
         <div matListItemTitle>Mis Complejos</div>
       </a>
 
       <!-- Opciones EXCLUSIVAS para SUPERADMIN -->
-      <a mat-list-item *ngIf="userRole === 'SUPERADMIN'" routerLink="/dashboard/gestion-admins">
+      <a mat-list-item *ngIf="userRole === 'SUPERADMIN'" routerLink="/dashboard/gestion-admins" routerLinkActive="active-link">
         <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
         <div matListItemTitle>Gestión de Admins</div>
       </a>
